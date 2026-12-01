@@ -7,6 +7,9 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   images: {
     // AVIF first: typically 20 to 30% smaller than WebP for the same quality.
     formats: ["image/avif", "image/webp"],
