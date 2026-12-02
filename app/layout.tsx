@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.australianmachinevision.com";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.amvco.com.au";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

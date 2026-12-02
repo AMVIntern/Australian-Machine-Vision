@@ -74,7 +74,7 @@ const pageJsonLd = {
   name: "Methodology | Australian Machine Vision",
   description:
     "How AMV builds machine vision and automated inspection systems. HALCON and custom deep learning combined, classical computer vision, and cloud-based Grafana diagnostics.",
-  url: "https://www.australianmachinevision.com/methodology",
+  url: "https://www.amvco.com.au/methodology",
 };
 
 export default function MethodologyPage() {

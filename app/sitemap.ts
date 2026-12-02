@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.australianmachinevision.com";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.amvco.com.au";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

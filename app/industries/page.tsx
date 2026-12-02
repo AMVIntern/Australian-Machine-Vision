@@ -43,7 +43,7 @@ const pageJsonLd = {
   name: "Industries | Australian Machine Vision",
   description:
     "AMV builds custom machine vision and automated inspection systems for food processing, industrial manufacturing and general manufacturing environments.",
-  url: "https://www.australianmachinevision.com/industries",
+  url: "https://www.amvco.com.au/industries",
 };
 
 const APP_ICONS: LucideIcon[] = [
