@@ -5,6 +5,11 @@ import { SITE_URL } from "@/lib/utils";
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const SERVICE_ID = `${SITE_URL}/#service`;
 
+// The four countries AMV has systems running in (confirmed figures).
+export const AREA_SERVED = ["Australia", "New Zealand", "United States", "Canada"].map(
+  (name) => ({ "@type": "Country", name })
+);
+
 export const SERVICE_JSON_LD = {
   "@type": "Service",
   "@id": SERVICE_ID,
@@ -13,7 +18,7 @@ export const SERVICE_JSON_LD = {
   description:
     "AMV builds custom machine vision and automated inspection systems for food processing, industrial manufacturing and general manufacturing environments.",
   provider: { "@id": ORGANIZATION_ID },
-  areaServed: ["AU", "Worldwide"],
+  areaServed: AREA_SERVED,
 };
 
 /** Home > ... > current page. Paths are site-relative, e.g. "/blog". */

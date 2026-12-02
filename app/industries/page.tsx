@@ -164,7 +164,8 @@ export default function IndustriesPage() {
             {INDUSTRIES.map((industry, index) => (
               <article
                 key={industry.id}
-                className="group grid items-center gap-10 lg:grid-cols-12 lg:gap-14"
+                id={industry.id}
+                className="group grid scroll-mt-28 items-center gap-10 lg:grid-cols-12 lg:gap-14"
               >
                 <div
                   className={cn(

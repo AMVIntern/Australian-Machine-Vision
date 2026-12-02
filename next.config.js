@@ -7,6 +7,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  poweredByHeader: false,
   experimental: {
     agentUpgrade: "security",
   },

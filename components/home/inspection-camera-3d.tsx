@@ -51,6 +51,13 @@ export function InspectionCamera3D({
     let cleanup: (() => void) | undefined;
 
     (async () => {
+      // Wait for an idle moment so the ~700 KB three.js chunk doesn't compete with first paint and hydration.
+      await new Promise<void>((resolve) =>
+        "requestIdleCallback" in window
+          ? requestIdleCallback(() => resolve(), { timeout: 2000 })
+          : setTimeout(resolve, 300)
+      );
+      if (cancelled) return;
       const THREE = await import("three");
       if (cancelled || !canvasRef.current || !wrapperRef.current) return;
 

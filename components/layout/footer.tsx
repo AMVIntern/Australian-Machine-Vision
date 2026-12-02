@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, MapPin, Linkedin } from "lucide-react";
+import { Mail, MapPin, Linkedin, Phone } from "lucide-react";
 
 const footerLinks = [
   { href: "/industries", label: "Industries" },
@@ -58,14 +58,23 @@ export function Footer() {
                 <Mail className="h-4 w-4 shrink-0 text-accent-logo" aria-hidden />
                 <a
                   href="mailto:amvsupport@amvco.com.au"
-                  className="transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-white"
                 >
                   amvsupport@amvco.com.au
                 </a>
               </li>
+              <li className="flex items-center gap-3">
+                <Phone className="h-4 w-4 shrink-0 text-accent-logo" aria-hidden />
+                <a
+                  href="tel:+61499990117"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-white"
+                >
+                  0499 990 117
+                </a>
+              </li>
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-logo" aria-hidden />
-                <span>9A Sir Laurence Drive, Seaford 3198</span>
+                <span>9A Sir Laurence Drive, Seaford VIC 3198</span>
               </li>
             </ul>
           </div>

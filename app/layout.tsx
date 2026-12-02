@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { AnalyticsPlaceholder } from "@/components/analytics-placeholder";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
 import { SITE_URL } from "@/lib/utils";
-import { ORGANIZATION_ID } from "@/lib/structured-data";
+import { AREA_SERVED, ORGANIZATION_ID } from "@/lib/structured-data";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -106,7 +106,27 @@ const organizationJsonLd = {
     postalCode: "3198",
     addressCountry: "AU",
   },
-  areaServed: ["AU", "Worldwide"],
+  areaServed: AREA_SERVED,
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    telephone: ["+61 499 990 117", "+61 418 535 729"],
+    email: "amvsupport@amvco.com.au",
+    areaServed: "AU",
+    availableLanguage: "en",
+    hoursAvailable: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "09:00",
+      closes: "17:00",
+    },
+  },
+  knowsAbout: [
+    "Machine vision",
+    "Automated visual inspection",
+    "Deep learning inspection",
+    { "@type": "SoftwareApplication", name: "HALCON", publisher: { "@type": "Organization", name: "MVTec Software" } },
+  ],
   sameAs: ["https://www.linkedin.com/company/australian-machine-vision/"],
 };
 

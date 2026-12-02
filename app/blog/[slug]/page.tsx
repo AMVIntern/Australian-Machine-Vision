@@ -124,7 +124,7 @@ export default async function BlogPostPage({ params }: Props) {
           <div className="mx-auto max-w-3xl">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft transition-colors hover:text-white"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-soft transition-colors hover:text-white"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden />
               Back to blog
@@ -148,7 +148,23 @@ export default async function BlogPostPage({ params }: Props) {
           <div className="mx-auto max-w-[68ch]">
             {post.content.map((block, i) => renderBlock(block, i))}
 
-            <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-foreground pt-8">
+            <nav aria-label="More articles" className="mt-16 border-t border-border pt-8">
+              <p className="text-sm font-semibold text-foreground">Also read</p>
+              <ul className="mt-3 space-y-2" role="list">
+                {BLOG_POSTS.filter((other) => other.slug !== post.slug).map((other) => (
+                  <li key={other.slug}>
+                    <Link
+                      href={`/blog/${other.slug}`}
+                      className="inline-flex min-h-11 items-center font-medium text-accent-deep hover:underline"
+                    >
+                      {other.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-foreground pt-8">
               <div className="flex flex-wrap items-center gap-6">
                 <Link
                   href="/blog"

@@ -135,7 +135,8 @@ function PinnedTrack() {
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [reached, setReached] = React.useState(0);
 
-  React.useEffect(() => {
+  // Layout effect: set the pinned height before first paint so the page below doesn't jump.
+  React.useLayoutEffect(() => {
     const measure = () => {
       const track = trackRef.current;
       const viewport = viewportRef.current;

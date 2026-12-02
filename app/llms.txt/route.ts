@@ -7,12 +7,22 @@ export const dynamic = "force-static";
 
 export function GET() {
   const posts = BLOG_POSTS.map(
-    (post) => `- [${post.title}](${SITE_URL}/blog/${post.slug})`
+    (post) => `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${post.metaDescription ?? post.excerpt}`
   ).join("\n");
 
   const body = `# Australian Machine Vision
 
 > Custom machine vision and automated inspection systems for any industry. Australian engineered, with 25+ years of integration experience, in-house software and AI-powered inspection. Based in Seaford, Victoria, Australia.
+
+## Key facts
+
+- Builds custom automated inspection systems. AMV does inspection only.
+- Software: MVTec HALCON combined with custom deep learning models and classical computer vision.
+- Remote monitoring: Grafana-based cloud diagnostics dashboards.
+- 25+ years delivering machine vision.
+- More than 1,000,000 products inspected per year.
+- Systems running in 4 countries: Australia, New Zealand, the United States and Canada.
+- Office: 9A Sir Laurence Drive, Seaford VIC 3198, Australia. Phone +61 499 990 117. Hours Monday to Friday, 9am to 5pm.
 
 ## Pages
 

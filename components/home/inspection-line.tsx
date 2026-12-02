@@ -703,7 +703,7 @@ export function InspectionLine({
                   : "Play the inspection line animation"
               }
               className={cn(
-                "pointer-events-auto inline-flex h-8 items-center gap-2 rounded-md border border-white/15 bg-ink/70 px-3 font-mono text-xs text-ink-soft backdrop-blur-sm",
+                "pointer-events-auto inline-flex h-11 items-center gap-2 rounded-md border border-white/15 bg-ink/70 px-3 font-mono text-xs text-ink-soft backdrop-blur-sm",
                 "transition-colors hover:border-accent-logo hover:text-white",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
               )}

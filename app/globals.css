@@ -212,9 +212,9 @@
 .hero-fade {
   animation: hero-fade 1.2s ease-out both;
 }
+/* No opacity fade: text at opacity 0 does not count as painted, which delayed LCP to 3.3s on mobile. */
 @keyframes hero-rise {
   from {
-    opacity: 0;
     transform: translateY(28px);
   }
 }

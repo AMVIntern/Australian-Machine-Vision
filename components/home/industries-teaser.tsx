@@ -86,7 +86,7 @@ export function IndustriesTeaser() {
                 </div>
                 {/* keyboard reachability for the panel */}
                 <Link
-                  href="/industries"
+                  href={`/industries#${industry.id}`}
                   className="absolute inset-0 rounded-md focus-visible:outline-offset-[-3px]"
                   aria-label={`${industry.name}: see industries and key applications`}
                 />
