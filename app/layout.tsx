@@ -48,11 +48,11 @@ export const metadata: Metadata = {
   ],
   applicationName: "Australian Machine Vision",
   authors: [{ name: "Australian Machine Vision" }],
-  alternates: { canonical: "/" },
+  // No canonical or og:url here: every child inherits them, which pointed
+  // unlisted pages (404s, placeholders) at the home page. Pages set their own.
   openGraph: {
     type: "website",
     locale: "en_AU",
-    url: siteUrl,
     siteName: "Australian Machine Vision",
     title:
       "Australian Machine Vision | Machine Vision and Automated Inspection",

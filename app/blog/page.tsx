@@ -1,23 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { ArrowRight, Linkedin } from "lucide-react";
 import { BLOG_POSTS, formatDate } from "@/lib/blog-data";
 import { PageHeader } from "@/components/layout/page-header";
 import { breadcrumbJsonLd, jsonLdScript } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "Blog",
+export const metadata: Metadata = pageMetadata({
+  title: "Blog: Inspection and AI Insights",
   description:
-    "Insights on machine vision, automated inspection and AI from the team at Australian Machine Vision.",
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    title: "Blog | Australian Machine Vision",
-    description:
-      "Insights on machine vision, automated inspection and AI from the team at Australian Machine Vision.",
-    type: "website",
-    images: ["/opengraph-image"],
-  },
-};
+    "Insights on machine vision, automated inspection and AI deep learning from the team at Australian Machine Vision.",
+  path: "/blog",
+});
 
 const breadcrumb = breadcrumbJsonLd([{ name: "Blog", path: "/blog" }]);
 

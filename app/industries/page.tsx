@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
@@ -20,25 +21,12 @@ import { breadcrumbJsonLd, jsonLdScript, SERVICE_JSON_LD } from "@/lib/structure
 import { INDUSTRIES, KEY_APPLICATIONS } from "@/lib/industries-data";
 import { PageHeader } from "@/components/layout/page-header";
 
-export const metadata: Metadata = {
-  title: "Industries",
+export const metadata: Metadata = pageMetadata({
+  title: "Inspection Systems by Industry",
   description:
     "AMV builds custom machine vision and automated inspection systems for food processing, industrial manufacturing and general manufacturing environments.",
-  alternates: { canonical: "/industries" },
-  openGraph: {
-    title: "Industries | Australian Machine Vision",
-    description:
-      "Custom machine vision and automated inspection for food processing, industrial and general manufacturing. Any inspection challenge.",
-    type: "website",
-    images: ["/opengraph-image"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Industries | Australian Machine Vision",
-    description:
-      "Custom machine vision and automated inspection for food processing, industrial and general manufacturing.",
-  },
-};
+  path: "/industries",
+});
 
 const pageJsonLd = {
   "@context": "https://schema.org",

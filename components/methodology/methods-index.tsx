@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { useInView } from "framer-motion";
 import { ImageCompare } from "@/components/methodology/image-compare";
 
 type Method = {
@@ -16,9 +16,11 @@ type Method = {
   extra?: string;
 };
 
-/** All four methods open, with a sticky index that follows the reader. */
+/** All four methods open, with a sticky 3D index that follows the reader. */
 export function MethodsIndex({ methods }: { methods: Method[] }) {
   const [activeId, setActiveId] = React.useState(methods[0].id);
+  const navRef = React.useRef<HTMLElement>(null);
+  const spread = useInView(navRef, { amount: 0.25 });
 
   React.useEffect(() => {
     let frame = 0;
@@ -48,37 +50,36 @@ export function MethodsIndex({ methods }: { methods: Method[] }) {
 
   return (
     <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-      <nav className="hidden lg:col-span-3 lg:block" aria-label="Technology stack">
-        <ol className="sticky top-28 space-y-1 border-l border-border" role="list">
-          {methods.map((method) => {
-            const active = activeId === method.id;
-            return (
-              <li key={method.id}>
-                <a
-                  href={`#${method.id}`}
-                  aria-current={active ? "true" : undefined}
-                  className={cn(
-                    "relative flex items-baseline gap-3 py-2.5 pl-5 text-[15px] transition-colors",
-                    active ? "font-semibold text-foreground" : "text-foreground-muted hover:text-foreground"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "absolute -left-px top-0 h-full w-px transition-colors",
-                      active ? "bg-accent-primary" : "bg-transparent"
-                    )}
-                    aria-hidden
-                  />
-                  <span className="tabular text-xs text-accent-deep">{method.number}</span>
-                  {method.name}
-                </a>
-              </li>
-            );
-          })}
-        </ol>
+      <nav ref={navRef} className="hidden lg:col-span-5 lg:block" aria-label="Technology stack">
+        {/* The methods as a 3D stack that spreads apart once the section is in view;
+            the one being read slides forward (see .stack-* in globals.css). */}
+        <div className="stack-scene sticky top-28 h-[32rem]">
+          <ol className="stack-rack" role="list">
+            {methods.map((method, i) => {
+              const active = activeId === method.id;
+              const y = (i - (methods.length - 1) / 2) * (spread ? 112 : 70);
+              return (
+                <li key={method.id} className="stack-unit" style={{ "--y": `${y}px` } as React.CSSProperties}>
+                  <div className="stack-slab" data-active={active}>
+                    <span className="stack-face stack-top" aria-hidden />
+                    <span className="stack-face stack-side" aria-hidden />
+                    <a
+                      href={`#${method.id}`}
+                      aria-current={active ? "true" : undefined}
+                      className="stack-face stack-front flex items-center justify-between gap-4 px-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+                    >
+                      <span className="text-[15px] font-bold leading-tight">{method.name}</span>
+                      <span className="tabular font-mono text-xs">{method.number}</span>
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </nav>
 
-      <div className="space-y-20 lg:col-span-9">
+      <div className="space-y-20 lg:col-span-7">
         {methods.map((method) => (
           <article key={method.id} id={method.id} className="scroll-mt-28">
             <div className="flex items-baseline gap-4">

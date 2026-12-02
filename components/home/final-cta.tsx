@@ -36,25 +36,38 @@ function AssemblingMark() {
   const rightR = useTransform(p, [0, 1], [12, 0]);
   const triScale = useTransform(p, [0, 1], [0.86, 1]);
   const triOpacity = useTransform(p, [0, 0.5, 1], [0.2, 0.85, 1]);
+  // The last few percent hand over to the untouched logo file, so the resting mark is exact.
+  const logoOpacity = useTransform(p, [0.94, 1], [0, 1]);
+  const clipId = `amv-triangle-${React.useId().replace(/:/g, "")}`;
 
   return (
     <div ref={ref} className="relative mx-auto w-full max-w-[34rem]">
+      {/* Same 628x340 frame as /amv-logo.png, so the pieces line up with the real logo. */}
       <svg viewBox="0 0 628 340" className="h-auto w-full overflow-visible" aria-hidden>
+        <defs>
+          <clipPath id={clipId}>
+            {/* The logo's black triangle plus its white border */}
+            <polygon points="17,36 627,36 322,341" />
+          </clipPath>
+        </defs>
         <motion.polygon
           points="8,88 250,58 352,336"
-          fill="#14a49c"
+          fill="#14a79d"
+          stroke="#ffffff"
+          strokeWidth={4}
           style={{ x: leftX, y: leftY, rotate: leftR, transformOrigin: "180px 200px" }}
         />
         <motion.polygon
           points="372,44 600,6 556,124"
-          fill="#14a49c"
+          fill="#14a79d"
+          stroke="#ffffff"
+          strokeWidth={4}
           style={{ x: rightX, y: rightY, rotate: rightR, transformOrigin: "480px 60px" }}
         />
-        <motion.polygon
-          points="26,40 612,40 330,332"
-          fill="#201c20"
-          style={{ scale: triScale, opacity: triOpacity, transformOrigin: "320px 180px" }}
-        />
+        <motion.g style={{ scale: triScale, opacity: triOpacity, transformOrigin: "320px 180px" }}>
+          <image href="/amv-logo.png" width={628} height={340} clipPath={`url(#${clipId})`} />
+        </motion.g>
+        <motion.image href="/amv-logo.png" width={628} height={340} style={{ opacity: logoOpacity }} />
       </svg>
     </div>
   );

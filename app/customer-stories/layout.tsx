@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata: Metadata = {
-  title: "Customer Stories",
-  description:
-    "Customer stories and case studies from Australian Machine Vision are coming soon.",
-  // Thin placeholder page until approved case studies exist: keep it out of the index.
-  robots: { index: false, follow: true },
-  openGraph: {
-    title: "Customer Stories | Australian Machine Vision",
+  ...pageMetadata({
+    title: "Customer Stories",
     description:
       "Customer stories and case studies from Australian Machine Vision are coming soon.",
-    type: "website",
-    images: ["/opengraph-image"],
-  },
+    path: "/customer-stories",
+  }),
+  // Thin placeholder page until approved case studies exist: keep it out of the index.
+  robots: { index: false, follow: true },
 };
 
 export default function CustomerStoriesLayout({

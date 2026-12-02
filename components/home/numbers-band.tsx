@@ -1,3 +1,4 @@
+import * as React from "react";
 import { cn } from "@/lib/utils";
 
 interface ScaleFigure {
@@ -43,13 +44,20 @@ const range: RangeFigure[] = [
   },
 ];
 
-const figureClass =
-  "font-display text-6xl font-extrabold leading-none text-foreground lg:text-[5.25rem]";
+// Dark tiles break up the board; one per row.
+const DARK_TILES = new Set(["products", "speed"]);
+
+const tileClass = (dark: boolean) =>
+  cn(
+    "flex min-h-[16rem] flex-col justify-end border p-7 sm:p-8",
+    dark ? "tile-3d-dark border-ink bg-ink text-white" : "tile-3d border-border bg-background text-foreground"
+  );
+const figureClass = "font-display text-6xl font-extrabold leading-none lg:text-[4.5rem]";
 
 export function NumbersBand() {
   return (
     <section
-      className="border-b border-border bg-white py-20 sm:py-24"
+      className="overflow-x-clip border-b border-border bg-white py-20 sm:py-24"
       aria-labelledby="numbers-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -66,59 +74,62 @@ export function NumbersBand() {
           </p>
         </div>
 
-        <ul className="mt-14 grid border-t border-foreground sm:grid-cols-3" role="list">
-          {scale.map((item, i) => (
-            <li
-              key={item.id}
-              className={cn(
-                "py-8 sm:py-10",
-                i > 0 && "border-t border-border sm:border-l sm:border-t-0 sm:pl-8",
-                i < scale.length - 1 && "sm:pr-8"
-              )}
-            >
-              <p className={figureClass}>
-                {item.figure}
-                {item.suffix && <span className="text-accent-primary">{item.suffix}</span>}
-              </p>
-              <p className="mt-4 font-semibold text-foreground">{item.label}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="tile-scene mt-14">
+          {/* Tiles tilt up into place as they scroll in (see .tile-board in globals.css) */}
+          <ul className="tile-board grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="list">
+            {scale.map((item, i) => {
+              const dark = DARK_TILES.has(item.id);
+              return (
+                <li key={item.id} className={tileClass(dark)} style={{ "--i": i } as React.CSSProperties}>
+                  <p className={figureClass}>
+                    {item.figure}
+                    {item.suffix && (
+                      <span className={dark ? "text-accent-logo" : "text-accent-primary"}>{item.suffix}</span>
+                    )}
+                  </p>
+                  <p className="mt-4 font-semibold">{item.label}</p>
+                </li>
+              );
+            })}
 
-        <div className="grid border-b border-border sm:grid-cols-3">
-          <div className="border-t border-border py-8 sm:py-10 sm:pr-8">
-            <h3 className="font-bold text-foreground">Designed for each line</h3>
-            <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-foreground-muted">
-              Precision and speed depend on the product, the optics and the
-              setup, so we engineer both for every system. These are the
-              furthest we have taken them so far.
-            </p>
-          </div>
-          <ul className="grid sm:col-span-2 sm:grid-cols-2" role="list">
-            {range.map((item, i) => (
-              <li
-                key={item.id}
-                className={cn(
-                  "border-t border-border py-8 sm:border-l sm:py-10 sm:pl-8",
-                  i < range.length - 1 && "sm:pr-8"
-                )}
-              >
-                <p className={figureClass}>
-                  {item.figure}
-                  <span
-                    className="ml-2 text-[0.36em] font-bold tracking-normal text-accent-primary"
-                    aria-hidden
-                  >
-                    {item.unit}
-                  </span>
-                  <span className="sr-only"> {item.unitSpoken}</span>
-                </p>
-                <p className="mt-4 font-semibold text-foreground">{item.label}</p>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-foreground-muted">
-                  {item.note}
-                </p>
-              </li>
-            ))}
+            <li
+              className="flex min-h-[16rem] flex-col justify-end border border-[#cfe7e4] bg-background-tint p-7 tile-3d sm:p-8"
+              style={{ "--i": 3 } as React.CSSProperties}
+            >
+              <h3 className="font-mono text-sm uppercase tracking-wide text-accent-deep">
+                Designed for each line
+              </h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-foreground-muted">
+                Precision and speed depend on the product, the optics and the
+                setup, so we engineer both for every system. These are the
+                furthest we have taken them so far.
+              </p>
+            </li>
+
+            {range.map((item, i) => {
+              const dark = DARK_TILES.has(item.id);
+              return (
+                <li key={item.id} className={tileClass(dark)} style={{ "--i": i + 4 } as React.CSSProperties}>
+                  <p className={figureClass}>
+                    {item.figure}
+                    <span
+                      className={cn(
+                        "ml-2 text-[0.36em] font-bold tracking-normal",
+                        dark ? "text-accent-logo" : "text-accent-primary"
+                      )}
+                      aria-hidden
+                    >
+                      {item.unit}
+                    </span>
+                    <span className="sr-only"> {item.unitSpoken}</span>
+                  </p>
+                  <p className="mt-4 font-semibold">{item.label}</p>
+                  <p className={cn("mt-1.5 text-[15px] leading-relaxed", dark ? "text-ink-soft" : "text-foreground-muted")}>
+                    {item.note}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

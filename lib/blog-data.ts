@@ -8,7 +8,11 @@ export type ContentBlock =
 export interface BlogPost {
   slug: string;
   title: string;
+  /** Shorter title for search results when `title` would be cut off. */
+  seoTitle?: string;
   excerpt: string;
+  /** Meta description when the excerpt is too long for search results. */
+  metaDescription?: string;
   publishedAt: string;
   linkedInUrl?: string;
   content: ContentBlock[];
@@ -18,6 +22,9 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "the-cognitive-gap",
     title: "The Cognitive Gap: Deep Learning for Reliable, Production-Grade Quality Outcomes",
+    seoTitle: "The Cognitive Gap: Deep Learning for Inspection | AMV",
+    metaDescription:
+      "Some inspection tasks need judgement, not fixed thresholds. How deep learning closes the Cognitive Gap in food, FMCG and industrial manufacturing.",
     excerpt:
       "Quality and engineering leaders routinely manage inspection tasks where natural variation, material complexity or subjective criteria make rule-based systems unreliable. These tasks require judgement rather than fixed thresholds. This is the Cognitive Gap, and it is a common constraint in food, FMCG and industrial manufacturing.",
     publishedAt: "2026-06-29",
@@ -164,6 +171,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "beyond-the-smart-camera",
     title: "Beyond the Smart Camera: Why Out-of-the-Box Vision Systems Struggle in Real Manufacturing",
+    seoTitle: "Why Smart Cameras Struggle in Real Manufacturing | AMV",
     excerpt:
       "Almost every manufacturing leader has experienced an automation solution that looked simple in principle, but proved difficult in practice.",
     publishedAt: "2026-06-23",

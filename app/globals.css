@@ -230,3 +230,143 @@
     animation: none;
   }
 }
+
+/* "Proven on the line" tiles: the board settles flat and each tile swings up as it
+   scrolls in. Browsers without scroll-driven animations show the flat board. */
+.tile-scene {
+  perspective: 1600px;
+  perspective-origin: 50% 0%;
+}
+.tile-board {
+  transform-style: preserve-3d;
+}
+.tile-3d {
+  box-shadow: 0 1px 0 #d6d3d1, 0 2px 0 #d6d3d1, 0 3px 0 #d6d3d1, 0 4px 0 #d6d3d1,
+    0 5px 0 #d6d3d1, 0 6px 0 #d6d3d1, 0 7px 0 #cfcac6, 0 8px 0 #cfcac6,
+    0 26px 40px -18px rgb(28 25 23 / 0.35);
+}
+.tile-3d-dark {
+  box-shadow: 0 1px 0 #0c0a09, 0 2px 0 #0c0a09, 0 3px 0 #0c0a09, 0 4px 0 #0c0a09,
+    0 5px 0 #0c0a09, 0 6px 0 #0c0a09, 0 7px 0 #0c0a09, 0 8px 0 #0c0a09,
+    0 26px 40px -18px rgb(28 25 23 / 0.45);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tile-board {
+      transform-origin: 50% 0%;
+      animation: tile-board-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .tile-board > li {
+      transform-origin: 50% 100%;
+      animation: tile-stand-up linear both;
+      animation-timeline: view();
+      /* --i is the tile's position, so tiles rise one after another */
+      animation-range: entry calc(10% + var(--i) * 6%) entry calc(70% + var(--i) * 6%);
+    }
+  }
+}
+@keyframes tile-board-settle {
+  from {
+    transform: rotateX(38deg) translateY(60px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes tile-stand-up {
+  from {
+    opacity: 0;
+    transform: translateZ(-160px) rotateX(-70deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Methodology "Technology stack" index: the methods as stacked 3D units.
+   .stack-unit sets --y (its place in the stack); the active slab slides forward. */
+.stack-scene {
+  perspective: 2200px;
+  perspective-origin: 50% 25%;
+}
+.stack-rack,
+.stack-unit,
+.stack-slab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.stack-rack {
+  left: 50%;
+  top: 50%;
+  /* A gentle angle keeps the front labels readable */
+  transform: rotateX(-16deg) rotateY(-18deg);
+}
+@media (max-width: 1279px) {
+  .stack-rack {
+    transform: scale(0.85) rotateX(-16deg) rotateY(-18deg);
+  }
+}
+.stack-unit {
+  transform: translateY(var(--y));
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stack-slab {
+  --w: 330px;
+  --h: 60px;
+  --d: 160px;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stack-slab[data-active="true"] {
+  transform: translateZ(90px);
+}
+.stack-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  border: 1px solid rgb(28 25 23 / 0.18);
+}
+.stack-front {
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  transform: translateZ(calc(var(--d) / 2));
+  background: var(--ink);
+  color: #fafaf9;
+  transition: background-color 0.4s, color 0.4s;
+}
+.stack-slab[data-active="true"] .stack-front {
+  background: var(--accent-logo);
+  color: var(--ink);
+}
+.stack-top {
+  width: var(--w);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--w) / -2);
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+  background-color: #e7e5e4;
+  background-image: linear-gradient(rgb(15 118 110 / 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 118 110 / 0.18) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.stack-side {
+  width: var(--d);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--d) / -2);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+  background: #292524;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-unit,
+  .stack-slab,
+  .stack-front {
+    transition: none;
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Target, Eye, ScanLine, Settings2, Code2 } from "lucide-react";
@@ -10,25 +11,12 @@ import { FinalCTA } from "@/components/home/final-cta";
 import { cn } from "@/lib/utils";
 import { breadcrumbJsonLd, jsonLdScript } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "About",
+export const metadata: Metadata = pageMetadata({
+  title: "About Our Machine Vision Team",
   description:
     "Learn about Australian Machine Vision. 25+ years of experience building custom machine vision and automated inspection systems for any industry, anywhere.",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    title: "About | Australian Machine Vision",
-    description:
-      "Learn about Australian Machine Vision. Our mission, vision, and expertise in industrial machine vision for quality inspection.",
-    type: "website",
-    images: ["/opengraph-image"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About | Australian Machine Vision",
-    description:
-      "Learn about Australian Machine Vision. Our mission, vision, and expertise in industrial machine vision for quality inspection.",
-  },
-};
+  path: "/about",
+});
 
 const capabilities = [
   {

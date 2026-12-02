@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 interface PipelineStep {
   id: string;
@@ -69,18 +70,6 @@ const pipelineSteps: PipelineStep[] = [
     icon: LifeBuoy,
   },
 ];
-
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = React.useState(false);
-  React.useEffect(() => {
-    const mql = window.matchMedia(query);
-    const update = () => setMatches(mql.matches);
-    update();
-    mql.addEventListener("change", update);
-    return () => mql.removeEventListener("change", update);
-  }, [query]);
-  return matches;
-}
 
 function StepPanel({ step, active }: { step: PipelineStep; active: boolean }) {
   const Icon = step.icon;

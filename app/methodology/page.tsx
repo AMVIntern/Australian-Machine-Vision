@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cn, SITE_URL } from "@/lib/utils";
@@ -7,25 +8,12 @@ import { PipelineDiagram } from "@/components/methodology/pipeline-diagram";
 import { MethodsIndex } from "@/components/methodology/methods-index";
 import { PageHeader } from "@/components/layout/page-header";
 
-export const metadata: Metadata = {
-  title: "Methodology",
+export const metadata: Metadata = pageMetadata({
+  title: "How We Build Inspection Systems",
   description:
-    "How AMV builds machine vision and automated inspection systems. HALCON and custom deep learning combined, classical computer vision, and cloud-based Grafana diagnostics.",
-  alternates: { canonical: "/methodology" },
-  openGraph: {
-    title: "Methodology | Australian Machine Vision",
-    description:
-      "How AMV builds machine vision and automated inspection systems. HALCON, deep learning, classical vision and cloud diagnostics explained in plain language.",
-    type: "website",
-    images: ["/opengraph-image"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Methodology | Australian Machine Vision",
-    description:
-      "How AMV builds machine vision and automated inspection systems. Plain language explanation of the HALCON and deep learning hybrid approach.",
-  },
-};
+    "How AMV builds inspection systems: HALCON and custom deep learning combined, classical computer vision, and Grafana-based cloud diagnostics.",
+  path: "/methodology",
+});
 
 const METHODS = [
   {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Award, Cpu } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { InspectionLine } from "@/components/home/inspection-line";
+import { HeroInspectionStage } from "@/components/home/hero-inspection-stage";
 import { Initialled } from "@/components/ui/initialled";
 
 // CSS entrance (see .hero-rise in globals.css): it starts with the first paint
@@ -90,7 +90,7 @@ export function Hero() {
         className="hero-fade relative h-[220px] w-full flex-none sm:h-[clamp(240px,36vh,360px)]"
         style={delay(0.6)}
       >
-        <InspectionLine />
+        <HeroInspectionStage />
       </div>
     </section>
   );

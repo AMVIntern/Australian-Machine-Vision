@@ -272,13 +272,43 @@ function drawTag(
   ctx.fillText(text, x + padX, y - th / 2 + 0.5);
 }
 
-export function InspectionLine({ className }: { className?: string }) {
+export interface CameraStationPosition {
+  s: number;
+  captureX: number;
+  by: number;
+  apexY: number;
+  headTop: number;
+}
+
+export function getCameraStationPosition(
+  width: number,
+  height: number
+): CameraStationPosition {
+  // Fit the head, products and belt in the band height as well as the width.
+  const s = Math.min(1.35, Math.max(0.6, Math.min(width / 1100, height / 268)));
+  const captureX = width * (width < 768 ? 0.5 : 0.58);
+  const by = height - 34 * s;
+  const tallest = 92 * s;
+  const apexY = by - tallest - 46 * s;
+  const headH = 64 * s;
+  const headTop = apexY - headH;
+  return { s, captureX, by, apexY, headTop };
+}
+
+export function InspectionLine({
+  className,
+  hideCamera = false,
+}: {
+  className?: string;
+  hideCamera?: boolean;
+}) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const reduceMotion = useReducedMotion();
   // null until mounted so the server and first client render agree. The line
   // runs by default and starts paused when the visitor prefers reduced motion.
   const [playing, setPlaying] = React.useState<boolean | null>(null);
   const playingRef = React.useRef(false);
+  const hideCameraRef = React.useRef(hideCamera);
   const syncRef = React.useRef<() => void>(() => {});
 
   React.useEffect(() => {
@@ -293,6 +323,7 @@ export function InspectionLine({ className }: { className?: string }) {
 
     let width = 0;
     let height = 0;
+    let station = getCameraStationPosition(0, 0);
     let scale = 1;
     let raf = 0;
     let onScreen = true;
@@ -315,12 +346,11 @@ export function InspectionLine({ className }: { className?: string }) {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Fit the head, products and belt in the band height as well as the width.
-      scale = Math.min(1.35, Math.max(0.6, Math.min(width / 1100, height / 268)));
+      station = getCameraStationPosition(width, height);
+      scale = station.s;
     };
 
     const spacing = () => 172 * scale;
-    const gateX = () => width * (width < 768 ? 0.5 : 0.58);
-    const baseY = () => height - 34 * scale;
 
     const spawn = (x: number) => {
       const next = SEQUENCE[spawnIndex % SEQUENCE.length];
@@ -342,10 +372,10 @@ export function InspectionLine({ className }: { className?: string }) {
       for (let x = width + 40; x > -80; x -= spacing()) spawn(x);
       // Products already past the head start with their verdict shown.
       items.forEach((item) => {
-        if (item.x > gateX() + 30 * scale) {
+        if (item.x > station.captureX + 30 * scale) {
           item.scan = 1;
           item.verdict = true;
-          if (item.defect && item.x > gateX() + 150 * scale) item.drop = 99;
+          if (item.defect && item.x > station.captureX + 150 * scale) item.drop = 99;
         }
       });
     };
@@ -353,7 +383,7 @@ export function InspectionLine({ className }: { className?: string }) {
     const update = (dt: number) => {
       const speed = 54 * scale;
       beltOffset = (beltOffset + speed * dt) % (24 * scale);
-      const gx = gateX();
+      const gx = station.captureX;
       const divertX = gx + 150 * scale;
       for (const item of items) {
         if (item.drop >= 0) {
@@ -382,8 +412,8 @@ export function InspectionLine({ className }: { className?: string }) {
 
     const draw = () => {
       const s = scale;
-      const by = baseY();
-      const gx = gateX();
+      const by = station.by;
+      const gx = station.captureX;
       ctx.clearRect(0, 0, width, height);
 
       // calibration dot field
@@ -415,11 +445,9 @@ export function InspectionLine({ className }: { className?: string }) {
       ctx.stroke();
 
       // camera head geometry (from the AMV mark)
-      const tallest = 92 * s;
-      const apexY = by - tallest - 46 * s;
+      const { apexY, headTop } = station;
       const headW = 112 * s;
       const headH = 64 * s;
-      const headTop = apexY - headH;
 
       // field of view fan
       const active = items.some((it) => it.scan > 0 && it.scan < 1 && it.drop < 0);
@@ -428,7 +456,12 @@ export function InspectionLine({ className }: { className?: string }) {
       fan.addColorStop(1, "rgba(34,211,238,0)");
       ctx.fillStyle = fan;
       ctx.beginPath();
-      ctx.moveTo(gx, apexY);
+      if (hideCameraRef.current) {
+        ctx.moveTo(gx - 10 * s, apexY);
+        ctx.lineTo(gx + 10 * s, apexY);
+      } else {
+        ctx.moveTo(gx, apexY);
+      }
       ctx.lineTo(gx + 44 * s, by);
       ctx.lineTo(gx - 44 * s, by);
       ctx.closePath();
@@ -492,45 +525,47 @@ export function InspectionLine({ className }: { className?: string }) {
         }
       }
 
-      // camera head: teal shards behind the inverted triangle
-      ctx.fillStyle = COLORS.teal;
-      ctx.beginPath();
-      ctx.moveTo(gx - headW * 0.62, headTop + headH * 0.18);
-      ctx.lineTo(gx - headW * 0.05, headTop + headH * 0.42);
-      ctx.lineTo(gx + headW * 0.04, apexY + 6 * s);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(gx + headW * 0.2, headTop + headH * 0.02);
-      ctx.lineTo(gx + headW * 0.66, headTop - headH * 0.22);
-      ctx.lineTo(gx + headW * 0.36, headTop + headH * 0.3);
-      ctx.closePath();
-      ctx.fill();
+      if (!hideCameraRef.current) {
+        // camera head: teal shards behind the inverted triangle
+        ctx.fillStyle = COLORS.teal;
+        ctx.beginPath();
+        ctx.moveTo(gx - headW * 0.62, headTop + headH * 0.18);
+        ctx.lineTo(gx - headW * 0.05, headTop + headH * 0.42);
+        ctx.lineTo(gx + headW * 0.04, apexY + 6 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(gx + headW * 0.2, headTop + headH * 0.02);
+        ctx.lineTo(gx + headW * 0.66, headTop - headH * 0.22);
+        ctx.lineTo(gx + headW * 0.36, headTop + headH * 0.3);
+        ctx.closePath();
+        ctx.fill();
 
-      ctx.fillStyle = "#201c20";
-      ctx.strokeStyle = "rgba(250,250,249,0.55)";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.moveTo(gx - headW / 2, headTop);
-      ctx.lineTo(gx + headW / 2, headTop);
-      ctx.lineTo(gx, apexY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+        ctx.fillStyle = "#201c20";
+        ctx.strokeStyle = "rgba(250,250,249,0.55)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(gx - headW / 2, headTop);
+        ctx.lineTo(gx + headW / 2, headTop);
+        ctx.lineTo(gx, apexY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
-      // lens at the apex
-      ctx.fillStyle = active ? COLORS.cyan : COLORS.teal;
-      ctx.shadowColor = COLORS.cyan;
-      ctx.shadowBlur = active ? 8 : 0;
-      ctx.beginPath();
-      ctx.arc(gx, apexY - 9 * s, 3.5 * s, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
+        // lens at the apex
+        ctx.fillStyle = active ? COLORS.cyan : COLORS.teal;
+        ctx.shadowColor = COLORS.cyan;
+        ctx.shadowBlur = active ? 8 : 0;
+        ctx.beginPath();
+        ctx.arc(gx, apexY - 9 * s, 3.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
 
       // mount
       ctx.strokeStyle = "rgba(250,250,249,0.22)";
       ctx.beginPath();
-      ctx.moveTo(gx, headTop);
+      ctx.moveTo(gx, hideCameraRef.current ? apexY - 52 * s : headTop);
       ctx.lineTo(gx, 0);
       ctx.stroke();
 
@@ -643,6 +678,11 @@ export function InspectionLine({ className }: { className?: string }) {
     playingRef.current = !!playing;
     syncRef.current();
   }, [playing]);
+
+  React.useEffect(() => {
+    hideCameraRef.current = hideCamera;
+    syncRef.current();
+  }, [hideCamera]);
 
   return (
     <>

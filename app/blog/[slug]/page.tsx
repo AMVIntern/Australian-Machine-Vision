@@ -6,6 +6,7 @@ import { Linkedin } from "lucide-react";
 import { BLOG_POSTS, getBlogPost, formatDate, type BlogPost, type ContentBlock } from "@/lib/blog-data";
 import { SITE_URL } from "@/lib/utils";
 import { breadcrumbJsonLd, jsonLdScript, ORGANIZATION_ID } from "@/lib/structured-data";
+import { pageMetadata } from "@/lib/page-metadata";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,18 +18,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogPost(slug);
   if (!post) return {};
-  return {
-    title: post.title,
-    description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      type: "article",
-      publishedTime: post.publishedAt,
-      images: ["/opengraph-image"],
-    },
-  };
+  return pageMetadata({
+    absoluteTitle: post.seoTitle ?? `${post.title} | AMV`,
+    description: post.metaDescription ?? post.excerpt,
+    path: `/blog/${post.slug}`,
+    publishedTime: post.publishedAt,
+  });
 }
 
 function renderBlock(block: ContentBlock, index: number) {

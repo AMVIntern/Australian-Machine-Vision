@@ -1,28 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { MapPin, Phone, Mail, Clock, Lock } from "lucide-react";
 import { ContactForm } from "@/components/contact/contact-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { breadcrumbJsonLd, jsonLdScript } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "Contact",
+export const metadata: Metadata = pageMetadata({
+  title: "Contact Us About Machine Vision",
   description:
     "Get in touch with Australian Machine Vision. Discuss a machine vision or automated inspection challenge for any industry, anywhere in Australia or globally.",
-  alternates: { canonical: "/contact" },
-  openGraph: {
-    title: "Contact | Australian Machine Vision",
-    description:
-      "Get in touch with Australian Machine Vision. Request a demo or ask about AI vision for quality inspection.",
-    type: "website",
-    images: ["/opengraph-image"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact | Australian Machine Vision",
-    description:
-      "Get in touch with Australian Machine Vision. Request a demo or ask about AI vision for quality inspection.",
-  },
-};
+  path: "/contact",
+});
 
 const breadcrumb = breadcrumbJsonLd([{ name: "Contact", path: "/contact" }]);
 
