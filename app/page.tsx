@@ -17,6 +17,7 @@ import { FinalCTA } from "@/components/home/final-cta";
 
 export const metadata: Metadata = pageMetadata({
   absoluteTitle: "Australian Machine Vision | Automated Inspection Systems",
+  shareTitle: "Australian Machine Vision",
   description:
     "Custom machine vision and automated inspection systems for any industry. Australian engineered, with 25+ years of experience, in-house software and AI.",
   path: "/",

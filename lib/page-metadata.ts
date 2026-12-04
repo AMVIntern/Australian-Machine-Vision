@@ -12,6 +12,7 @@ export function pageMetadata({
   description,
   path,
   publishedTime,
+  shareTitle,
 }: {
   /** Page part of the title; the layout template adds " | Australian Machine Vision". */
   title?: string;
@@ -22,15 +23,19 @@ export function pageMetadata({
   path: string;
   /** Set for articles: renders og:type article with its publish date. */
   publishedTime?: string;
+  /** Title for link previews (og/twitter) when it should differ from the search title. */
+  shareTitle?: string;
 }): Metadata {
   const fullTitle = absoluteTitle ?? `${title} | ${SITE_NAME}`;
+  const previewTitle = shareTitle ?? fullTitle;
   // The file-based app/opengraph-image only reaches pages that set no openGraph.
-  const images = [{ url: "/opengraph-image", width: size.width, height: size.height, alt }];
+  // New ?v= when the image changes, so link previews stop showing their cached copy.
+  const images = [{ url: "/opengraph-image?v=3", width: size.width, height: size.height, alt }];
   const shared = {
     url: path,
     siteName: SITE_NAME,
     locale: "en_AU",
-    title: fullTitle,
+    title: previewTitle,
     description,
     images,
   };
@@ -41,6 +46,6 @@ export function pageMetadata({
     openGraph: publishedTime
       ? { ...shared, type: "article", publishedTime }
       : { ...shared, type: "website" },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images },
+    twitter: { card: "summary_large_image", title: previewTitle, description, images },
   };
 }
