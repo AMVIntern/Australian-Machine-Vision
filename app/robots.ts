@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/utils";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.amvco.com.au";
+const baseUrl = SITE_URL;
 
 export default function robots(): MetadataRoute.Robots {
   return {

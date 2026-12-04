@@ -1,24 +1,28 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { AnalyticsPlaceholder } from "@/components/analytics-placeholder";
+import { SmoothScroll } from "@/components/layout/smooth-scroll";
+import { SITE_URL } from "@/lib/utils";
+import { AREA_SERVED, ORGANIZATION_ID } from "@/lib/structured-data";
 
-const inter = Inter({
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  axes: ["wdth"],
+  variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: ["400", "500"],
+  variable: "--font-mono",
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.amvco.com.au";
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -28,7 +32,7 @@ export const metadata: Metadata = {
     template: "%s | Australian Machine Vision",
   },
   description:
-    "Australian Machine Vision builds custom machine vision and automated inspection systems for manufacturers across any industry. HALCON, AI deep learning and classical vision combined. 20+ years of experience.",
+    "Australian Machine Vision builds custom machine vision and automated inspection systems for manufacturers across any industry. HALCON, AI deep learning and classical vision combined. 25+ years of experience.",
   keywords: [
     "machine vision",
     "machine vision Australia",
@@ -44,11 +48,11 @@ export const metadata: Metadata = {
   ],
   applicationName: "Australian Machine Vision",
   authors: [{ name: "Australian Machine Vision" }],
-  alternates: { canonical: "/" },
+  // No canonical or og:url here: every child inherits them, which pointed
+  // unlisted pages (404s, placeholders) at the home page. Pages set their own.
   openGraph: {
     type: "website",
     locale: "en_AU",
-    url: siteUrl,
     siteName: "Australian Machine Vision",
     title:
       "Australian Machine Vision | Machine Vision and Automated Inspection",
@@ -85,6 +89,7 @@ export const metadata: Metadata = {
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": ORGANIZATION_ID,
   name: "Australian Machine Vision",
   alternateName: "AMV",
   url: siteUrl,
@@ -101,7 +106,27 @@ const organizationJsonLd = {
     postalCode: "3198",
     addressCountry: "AU",
   },
-  areaServed: ["AU", "Worldwide"],
+  areaServed: AREA_SERVED,
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    telephone: ["+61 499 990 117", "+61 418 535 729"],
+    email: "amvsupport@amvco.com.au",
+    areaServed: "AU",
+    availableLanguage: "en",
+    hoursAvailable: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "09:00",
+      closes: "17:00",
+    },
+  },
+  knowsAbout: [
+    "Machine vision",
+    "Automated visual inspection",
+    "Deep learning inspection",
+    { "@type": "SoftwareApplication", name: "HALCON", publisher: { "@type": "Organization", name: "MVTec Software" } },
+  ],
   sameAs: ["https://www.linkedin.com/company/australian-machine-vision/"],
 };
 
@@ -113,7 +138,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-AU"
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${archivo.variable} ${plexMono.variable}`}
     >
       <body className="min-h-screen flex flex-col font-sans antialiased">
         <script
@@ -122,9 +147,19 @@ export default function RootLayout({
             __html: JSON.stringify(organizationJsonLd),
           }}
         />
-        <Navbar />
-        <main className="flex-1 w-full">{children}</main>
-        <Footer />
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-foreground focus:shadow-soft-lg"
+        >
+          Skip to content
+        </a>
+        <SmoothScroll>
+          <Navbar />
+          <main id="main" tabIndex={-1} className="w-full flex-1 focus:outline-none">
+            {children}
+          </main>
+          <Footer />
+        </SmoothScroll>
         <AnalyticsPlaceholder />
       </body>
     </html>

@@ -3,30 +3,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Linkedin } from "lucide-react";
-import { BLOG_POSTS, getBlogPost, formatDate, type ContentBlock } from "@/lib/blog-data";
+import { BLOG_POSTS, getBlogPost, formatDate, type BlogPost, type ContentBlock } from "@/lib/blog-data";
+import { SITE_URL } from "@/lib/utils";
+import { breadcrumbJsonLd, jsonLdScript, ORGANIZATION_ID } from "@/lib/structured-data";
+import { pageMetadata } from "@/lib/page-metadata";
+
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Promise<Metadata> {
-  const post = getBlogPost(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getBlogPost(slug);
   if (!post) return {};
-  return {
-    title: `${post.title} | Australian Machine Vision`,
-    description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      type: "article",
-      publishedTime: post.publishedAt,
-    },
-  };
+  return pageMetadata({
+    absoluteTitle: post.seoTitle ?? `${post.title} | AMV`,
+    description: post.metaDescription ?? post.excerpt,
+    path: `/blog/${post.slug}`,
+    publishedTime: post.publishedAt,
+  });
 }
 
 function renderBlock(block: ContentBlock, index: number) {
@@ -35,36 +32,33 @@ function renderBlock(block: ContentBlock, index: number) {
       return (
         <h2
           key={index}
-          className="mt-10 text-xl font-bold text-foreground sm:text-2xl"
+          className="font-display mt-14 text-2xl font-extrabold leading-tight text-foreground sm:text-[1.75rem]"
         >
           {block.text}
         </h2>
       );
     case "heading3":
       return (
-        <h3
-          key={index}
-          className="mt-7 text-lg font-bold text-foreground"
-        >
+        <h3 key={index} className="font-wide mt-9 text-lg font-bold text-foreground">
           {block.text}
         </h3>
       );
     case "paragraph":
       return (
-        <p key={index} className="mt-5 text-base leading-relaxed text-foreground-muted">
+        <p key={index} className="mt-5 text-[1.075rem] leading-[1.75] text-foreground/80">
           {block.text}
         </p>
       );
     case "bullets":
       return (
-        <ul key={index} className="mt-5 space-y-2" role="list">
+        <ul key={index} className="mt-5 space-y-2.5" role="list">
           {block.items.map((item) => (
             <li
               key={item}
-              className="flex items-start gap-3 text-base text-foreground-muted"
+              className="flex items-start gap-3 text-[1.075rem] leading-[1.7] text-foreground/80"
             >
               <span
-                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-primary"
+                className="mt-[0.7rem] h-0 w-0 shrink-0 border-x-[4px] border-t-[6px] border-x-transparent border-t-accent-logo"
                 aria-hidden
               />
               {item}
@@ -74,17 +68,15 @@ function renderBlock(block: ContentBlock, index: number) {
       );
     case "numbered":
       return (
-        <ol key={index} className="mt-5 space-y-5" role="list">
+        <ol key={index} className="mt-6 border-t border-border" role="list">
           {block.items.map((item, i) => (
-            <li key={item.title} className="flex gap-4">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-primary/10 text-sm font-bold text-accent-primary">
+            <li key={item.title} className="flex gap-5 border-b border-border py-5">
+              <span className="font-display tabular w-7 shrink-0 text-xl font-extrabold text-accent-primary">
                 {i + 1}
               </span>
               <div>
                 <p className="font-semibold text-foreground">{item.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-foreground-muted">
-                  {item.body}
-                </p>
+                <p className="mt-1.5 leading-relaxed text-foreground-muted">{item.body}</p>
               </div>
             </li>
           ))}
@@ -93,81 +85,128 @@ function renderBlock(block: ContentBlock, index: number) {
   }
 }
 
-export default function BlogPostPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const post = getBlogPost(params.slug);
+// Author is the organisation until the byline is confirmed for each post.
+function articleJsonLd(post: BlogPost) {
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.publishedAt,
+    dateModified: post.publishedAt,
+    inLanguage: "en-AU",
+    url,
+    mainEntityOfPage: url,
+    image: `${SITE_URL}/opengraph-image`,
+    author: { "@id": ORGANIZATION_ID },
+    publisher: { "@id": ORGANIZATION_ID },
+  };
+}
+
+export default async function BlogPostPage({ params }: Props) {
+  const { slug } = await params;
+  const post = getBlogPost(slug);
   if (!post) notFound();
+
+  const breadcrumb = breadcrumbJsonLd([
+    { name: "Blog", path: "/blog" },
+    { name: post.title, path: `/blog/${post.slug}` },
+  ]);
 
   return (
     <div>
-      {/* Hero */}
-      <section className="border-b border-border bg-gradient-to-br from-teal-50/95 via-cyan-50/80 to-background py-12 sm:py-16">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(articleJsonLd(post))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumb)} />
+      <section className="bay relative overflow-hidden" data-nav="dark">
+        <div className="dot-field pointer-events-none absolute inset-0 opacity-40" aria-hidden />
+        <div className="container relative mx-auto px-4 pb-16 pt-36 sm:px-6 sm:pt-40 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-sm font-medium text-accent-primary hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-soft transition-colors hover:text-white"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden />
               Back to blog
             </Link>
             <time
               dateTime={post.publishedAt}
-              className="mt-6 block text-xs font-semibold uppercase tracking-widest text-accent-primary"
+              className="tabular mt-10 block text-sm font-semibold text-accent-logo"
             >
               {formatDate(post.publishedAt)}
             </time>
-            <h1 className="mt-2 text-3xl font-bold text-foreground sm:text-4xl">
+            <h1 className="font-display mt-3 text-3xl font-extrabold leading-[1.08] text-white sm:text-5xl">
               {post.title}
             </h1>
-            <p className="mt-4 text-lg italic text-foreground-muted">
-              {post.excerpt}
-            </p>
+            <p className="mt-6 text-lg leading-relaxed text-ink-soft">{post.excerpt}</p>
           </div>
         </div>
       </section>
 
-      {/* Post body */}
-      <div className="container mx-auto px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <div className="rounded-2xl border border-border/60 bg-white px-8 py-10 shadow-soft sm:px-12 sm:py-12">
+      <section className="bg-white py-14 sm:py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[68ch]">
             {post.content.map((block, i) => renderBlock(block, i))}
-          </div>
 
-          {/* Footer nav */}
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8">
-            <div className="flex flex-wrap items-center gap-4">
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-2 text-sm font-medium text-accent-primary hover:underline"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                All articles
-              </Link>
-              {post.linkedInUrl && (
-                <a
-                  href={post.linkedInUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm text-foreground-muted hover:text-[#0A66C2] transition-colors"
+            <nav aria-label="More articles" className="mt-16 border-t border-border pt-8">
+              <p className="text-sm font-semibold text-foreground">Also read</p>
+              <ul className="mt-3 space-y-2" role="list">
+                {BLOG_POSTS.filter((other) => other.slug !== post.slug).map((other) => (
+                  <li key={other.slug}>
+                    <Link
+                      href={`/blog/${other.slug}`}
+                      className="inline-flex min-h-11 items-center font-medium text-accent-deep hover:underline"
+                    >
+                      {other.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-foreground pt-8">
+              <div className="flex flex-wrap items-center gap-6">
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-accent-deep"
                 >
-                  <Linkedin className="h-4 w-4" aria-hidden />
-                  View on LinkedIn
-                </a>
-              )}
+                  <ArrowLeft className="h-4 w-4" aria-hidden />
+                  All articles
+                </Link>
+                {post.linkedInUrl && (
+                  <a
+                    href={post.linkedInUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm text-foreground-muted transition-colors hover:text-[#0A66C2]"
+                  >
+                    <Linkedin className="h-4 w-4" aria-hidden />
+                    View on LinkedIn
+                  </a>
+                )}
+                <Link
+                  href="/methodology"
+                  className="text-sm text-foreground-muted transition-colors hover:text-accent-deep"
+                >
+                  How we build inspection systems
+                </Link>
+                <Link
+                  href="/industries"
+                  className="text-sm text-foreground-muted transition-colors hover:text-accent-deep"
+                >
+                  Industries we work in
+                </Link>
+              </div>
+              <Link
+                href="/contact"
+                className="chamfer inline-flex h-12 items-center bg-ink px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-primary"
+              >
+                Discuss your inspection challenge
+              </Link>
             </div>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-br from-accent-primary to-teal-400 px-5 py-2.5 text-sm font-semibold text-white shadow-soft hover:opacity-90 transition-opacity"
-            >
-              Discuss your inspection challenge
-            </Link>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

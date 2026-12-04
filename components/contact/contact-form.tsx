@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useEffect, useMemo, useState } from "react";
-import { Country, State } from "country-state-city";
+import type { ICountry } from "country-state-city";
 import { submitContactForm, type FormState } from "@/app/contact/actions";
 import { ContactFormSubmitButton } from "./contact-form-submit";
 import { SearchableSelect } from "./searchable-select";
@@ -10,38 +10,40 @@ import {
   CONTACT_INDUSTRY_OPTIONS,
   getIndustryLabel,
 } from "@/lib/contact-industries";
-import { validateContactFields } from "@/lib/contact-validation";
+import {
+  FIELD_MAX_LENGTH,
+  validateContactFields,
+} from "@/lib/contact-validation";
 
-// Australia first, then the rest alphabetically — most leads are local.
-const ALL_COUNTRIES = Country.getAllCountries();
-const COUNTRY_OPTIONS = [
-  ...ALL_COUNTRIES.filter((c) => c.isoCode === "AU"),
-  ...ALL_COUNTRIES.filter((c) => c.isoCode !== "AU").sort((a, b) =>
-    a.name.localeCompare(b.name)
-  ),
-];
+// The country and state list is large, so it is loaded only when the form
+// mounts. A static import would put it in the Contact page bundle, which Next
+// prefetches from every page that links to Contact.
+type CountryStateCity = typeof import("@/lib/countries");
 
-// Phone extension options — Australia first, deduped by dial code, then alphabetical by country name.
-const PHONE_CODE_OPTIONS = (() => {
-  const seen = new Set<string>();
-  const withCode = ALL_COUNTRIES.filter((c) => c.phonecode && !seen.has(`${c.isoCode}`));
-  const au = withCode.find((c) => c.isoCode === "AU");
-  const rest = withCode
-    .filter((c) => c.isoCode !== "AU")
-    .sort((a, b) => a.name.localeCompare(b.name));
-  return au ? [au, ...rest] : rest;
-})();
+// Australia first, then the rest alphabetically. Most leads are local.
+function buildCountryLists(allCountries: ICountry[]) {
+  const countryOptions = [
+    ...allCountries.filter((c) => c.isoCode === "AU"),
+    ...allCountries
+      .filter((c) => c.isoCode !== "AU")
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  ];
+  const phoneCodeOptions = countryOptions.filter((c) => c.phonecode);
+  return {
+    countryOptions,
+    phoneCodeOptions,
+    countryCombobox: countryOptions.map((c) => ({ value: c.isoCode, label: c.name })),
+    phoneCombobox: phoneCodeOptions.map((c) => ({
+      value: c.isoCode,
+      label: `${c.name} +${c.phonecode.replace(/\+/g, "")}`,
+    })),
+  };
+}
 
-// Combobox-ready option lists (full country name, searchable)
-const COUNTRY_COMBOBOX_OPTIONS = COUNTRY_OPTIONS.map((c) => ({
-  value: c.isoCode,
-  label: c.name,
-}));
-
-const PHONE_COMBOBOX_OPTIONS = PHONE_CODE_OPTIONS.map((c) => ({
-  value: c.isoCode,
-  label: `${c.name} +${c.phonecode.replace(/\+/g, "")}`,
-}));
+const LOADING_MESSAGE =
+  "The form is still loading. Please try again in a moment.";
+const LOAD_FAILED_MESSAGE =
+  "The country list could not be loaded. Please refresh the page and try again.";
 
 const ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
 
@@ -121,10 +123,24 @@ export function ContactForm() {
   const [countryCode, setCountryCode] = useState("AU");
   const [phoneCountry, setPhoneCountry] = useState("AU");
   const [stateCode, setStateCode] = useState("");
+  const [geo, setGeo] = useState<CountryStateCity | null>(null);
+  const [geoFailed, setGeoFailed] = useState(false);
+
+  useEffect(() => {
+    import("@/lib/countries").then(setGeo, (e) => {
+      console.error("contact: country list failed to load", e);
+      setGeoFailed(true);
+    });
+  }, []);
+
+  const lists = useMemo(
+    () => (geo ? buildCountryLists(geo.Country.getAllCountries()) : null),
+    [geo]
+  );
 
   const stateOptions = useMemo(
-    () => State.getStatesOfCountry(countryCode),
-    [countryCode]
+    () => (geo ? geo.State.getStatesOfCountry(countryCode) : []),
+    [geo, countryCode]
   );
 
   const stateComboboxOptions = useMemo(
@@ -140,6 +156,11 @@ export function ContactForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!lists) {
+      // Without the list we cannot tell whether a state is required.
+      setState({ success: false, message: geoFailed ? LOAD_FAILED_MESSAGE : LOADING_MESSAGE });
+      return;
+    }
     setIsSubmitting(true);
     setState({});
 
@@ -152,7 +173,7 @@ export function ContactForm() {
     const company = (rawFormData.get("company") as string)?.trim() ?? "";
     const phoneNumber = (rawFormData.get("phone") as string)?.trim() ?? "";
     const phoneDialCode = (
-      PHONE_CODE_OPTIONS.find((c) => c.isoCode === phoneCountry)?.phonecode ?? ""
+      lists.phoneCodeOptions.find((c) => c.isoCode === phoneCountry)?.phonecode ?? ""
     ).replace(/\+/g, "");
     const phone = phoneNumber
       ? `+${phoneDialCode} ${phoneNumber}`
@@ -164,7 +185,7 @@ export function ContactForm() {
     const message = (rawFormData.get("message") as string)?.trim() ?? "";
     const industryLabel = getIndustryLabel(industryValue);
     const countryLabel =
-      COUNTRY_OPTIONS.find((c) => c.isoCode === countryValue)?.name ?? countryValue;
+      lists.countryOptions.find((c) => c.isoCode === countryValue)?.name ?? countryValue;
     const stateLabel =
       stateOptions.find((s) => s.isoCode === stateValue)?.name ?? stateValue;
     const name = [firstName, lastName].filter(Boolean).join(" ");
@@ -176,9 +197,11 @@ export function ContactForm() {
       company,
       industryValue,
       message,
+      phone: phoneNumber,
       country: countryValue,
       state: stateValue,
       city,
+      stateRequired: stateOptions.length > 0,
     });
 
     if (Object.keys(errors).length > 0) {
@@ -210,10 +233,9 @@ export function ContactForm() {
             )
           )
         : Promise.resolve(false),
-      submitContactForm(null, storageFormData).then((result) => {
-        if (result.errors) return false;
-        return (result.channels?.db ?? false) || (result.channels?.sheet ?? false);
-      }),
+      submitContactForm(null, storageFormData).then(
+        (result) => result.success === true
+      ),
     ]);
 
     const emailOk =
@@ -227,18 +249,10 @@ export function ContactForm() {
       setState({ success: true, message: SUCCESS_MESSAGE });
       form.reset();
     } else {
-      console.error("contact: all channels failed — full submission payload", {
-        firstName,
-        lastName,
-        email,
-        company,
-        phone,
-        industry: industryLabel,
-        message,
-        channels: {
-          email: ACCESS_KEY ? emailOk : "not configured",
-          storage: storageOk,
-        },
+      // No personal details here: the browser console is not a recovery channel.
+      console.error("contact: all channels failed", {
+        email: ACCESS_KEY ? emailOk : "not configured",
+        storage: storageOk,
       });
       setState({ success: false, message: FAILURE_MESSAGE });
     }
@@ -289,6 +303,7 @@ export function ContactForm() {
           <input
             id="contact-firstName"
             name="firstName"
+            maxLength={FIELD_MAX_LENGTH.firstName}
             type="text"
             autoComplete="given-name"
             required
@@ -317,6 +332,7 @@ export function ContactForm() {
           <input
             id="contact-lastName"
             name="lastName"
+            maxLength={FIELD_MAX_LENGTH.lastName}
             type="text"
             autoComplete="family-name"
             required
@@ -347,6 +363,7 @@ export function ContactForm() {
         <input
           id="contact-email"
           name="email"
+          maxLength={FIELD_MAX_LENGTH.email}
           type="email"
           autoComplete="email"
           required
@@ -376,6 +393,7 @@ export function ContactForm() {
         <input
           id="contact-company"
           name="company"
+          maxLength={FIELD_MAX_LENGTH.company}
           type="text"
           autoComplete="organization"
           required
@@ -403,18 +421,16 @@ export function ContactForm() {
         >
           Phone Number
         </label>
-        <div className="mt-1 flex gap-2">
-          <div className="w-56 shrink-0">
+        <div className="mt-1 flex flex-col gap-2 sm:flex-row">
+          <div className="w-full shrink-0 sm:w-56">
             <SearchableSelect
               id="contact-phone-code"
               name="phoneCountry"
-              options={PHONE_COMBOBOX_OPTIONS}
+              options={lists?.phoneCombobox ?? []}
               value={phoneCountry}
-              onChange={(v) => {
-                setPhoneCountry(v);
-                setCountryCode(v);
-              }}
-              placeholder="Search country..."
+              onChange={(v) => setPhoneCountry(v)}
+              placeholder={lists ? "Search country..." : "Loading..."}
+              disabled={!lists}
             />
           </div>
           <input
@@ -422,6 +438,7 @@ export function ContactForm() {
             name="phone"
             type="tel"
             autoComplete="tel"
+            maxLength={40}
             className={cn(
               "w-full rounded-lg border border-border bg-white px-4 py-2.5 text-foreground",
               "placeholder:text-foreground-muted",
@@ -444,11 +461,13 @@ export function ContactForm() {
             <SearchableSelect
               id="contact-country"
               name="country"
-              options={COUNTRY_COMBOBOX_OPTIONS}
+              options={lists?.countryCombobox ?? []}
               value={countryCode}
               onChange={(v) => setCountryCode(v)}
-              placeholder="Search country..."
+              placeholder={lists ? "Search country..." : "Loading..."}
+              disabled={!lists}
               error={!!state?.errors?.country}
+              errorId="country-error"
             />
           </div>
           {state?.errors?.country && (
@@ -462,7 +481,8 @@ export function ContactForm() {
             htmlFor="contact-state"
             className="block text-sm font-medium text-foreground"
           >
-            State / Province <span className="text-red-500">*</span>
+            State / Province{" "}
+            {stateComboboxOptions.length > 0 && <span className="text-red-500">*</span>}
           </label>
           <div className="mt-1">
             <SearchableSelect
@@ -472,12 +492,15 @@ export function ContactForm() {
               value={stateCode}
               onChange={(v) => setStateCode(v)}
               placeholder={
-                stateComboboxOptions.length
-                  ? "Search state / province..."
-                  : "No states available"
+                !lists
+                  ? "Loading..."
+                  : stateComboboxOptions.length
+                    ? "Search state / province..."
+                    : "No states available"
               }
               disabled={stateComboboxOptions.length === 0}
               error={!!state?.errors?.state}
+              errorId="state-error"
             />
           </div>
           {state?.errors?.state && (
@@ -498,6 +521,7 @@ export function ContactForm() {
         <input
           id="contact-city"
           name="city"
+          maxLength={FIELD_MAX_LENGTH.city}
           type="text"
           autoComplete="address-level2"
           required
@@ -561,6 +585,7 @@ export function ContactForm() {
         <textarea
           id="contact-message"
           name="message"
+          maxLength={FIELD_MAX_LENGTH.message}
           rows={5}
           required
           className={cn(

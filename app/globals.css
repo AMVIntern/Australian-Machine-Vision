@@ -6,28 +6,367 @@
   :root {
     --background: #fafaf9;
     --background-secondary: #f5f5f4;
-    /* Subtle teal tint for page background - consistent but not overwhelming */
-    --page-bg: #f4faf9;
+    --page-bg: #fafaf9;
     --foreground: #1c1917;
     --foreground-muted: #78716c;
     --accent-primary: #0d9488;
+    --accent-logo: #14a49c;
     --accent-secondary: #22d3ee;
+    --ink: #1c1917;
     --border: #e7e5e4;
+  }
+
+  html {
+    scroll-padding-top: 6rem;
   }
 
   body {
     @apply text-foreground antialiased;
     background-color: var(--page-bg);
+    caret-color: var(--accent-primary);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: rgb(34 211 238 / 0.35);
+    color: var(--ink);
+  }
+
+  /* Browser surfaces carry the palette too */
+  html {
+    scrollbar-color: #0d9488 #e7e5e4;
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #e7e5e4;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #0d9488;
+    border: 2px solid #e7e5e4;
+    border-radius: 10px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-secondary);
+    outline-offset: 3px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
-/* Glass utility classes */
 @layer utilities {
-  .glass {
-    @apply bg-white/80 backdrop-blur-glass border border-white/20 shadow-soft;
+  /* Extended width display voice, echoing the lettering in the AMV mark */
+  .font-display {
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
   }
 
-  .glass-lg {
-    @apply bg-white/70 backdrop-blur-glass-lg border border-white/20 shadow-soft-md;
+  .font-wide {
+    font-stretch: 112%;
+  }
+
+  /* Machined corner: one chamfered edge, taken from the mark's triangle */
+  .chamfer {
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  }
+
+  .chamfer-lg {
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+  }
+
+  .bay {
+    background-color: var(--ink);
+    color: #fafaf9;
+  }
+
+  .dot-field {
+    background-image: radial-gradient(circle, rgb(20 164 156 / 0.22) 1px, transparent 1.2px);
+    background-size: 26px 26px;
+  }
+
+  .dot-field-light {
+    background-image: radial-gradient(circle, rgb(13 148 136 / 0.18) 1px, transparent 1.2px);
+    background-size: 26px 26px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* A single line-scan pass over an image on hover */
+.scan-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateY(-101%);
+  background: linear-gradient(
+    to bottom,
+    transparent 82%,
+    rgb(34 211 238 / 0.18) 98.5%,
+    rgb(34 211 238 / 0.95) 100%
+  );
+}
+
+.group:hover .scan-hover::after,
+.group:focus-within .scan-hover::after {
+  animation: scan-sweep 1.5s cubic-bezier(0.45, 0, 0.2, 1) 1 both;
+}
+
+@keyframes scan-sweep {
+  from {
+    transform: translateY(-101%);
+  }
+  to {
+    transform: translateY(101%);
+  }
+}
+
+/* Pulse travelling along a capability beam (path uses pathLength="1") */
+@keyframes beam-pulse {
+  from {
+    stroke-dashoffset: 0.16;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+.beam-pulse {
+  animation: beam-pulse 1.9s linear infinite;
+}
+
+/* One pass of the inspection signal along a pipeline connector (pathLength="1") */
+@keyframes signal-pulse {
+  from {
+    stroke-dashoffset: 0.22;
+  }
+  to {
+    stroke-dashoffset: -1.02;
+  }
+}
+
+.signal-pulse {
+  stroke-dashoffset: 0.22;
+  animation: signal-pulse 0.42s linear 1 both;
+}
+
+/* A pipeline station lighting as the signal reaches it */
+@keyframes station-flash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.station-flash {
+  opacity: 0;
+  animation: station-flash 0.8s ease-out 1 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hero entrance: opacity and transform only, so it stays on the compositor. */
+.hero-rise {
+  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-fade {
+  animation: hero-fade 1.2s ease-out both;
+}
+/* No opacity fade: text at opacity 0 does not count as painted, which delayed LCP to 3.3s on mobile. */
+@keyframes hero-rise {
+  from {
+    transform: translateY(28px);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The global rule shortens animations but keeps their delays; show the hero at once. */
+  .hero-rise,
+  .hero-fade {
+    animation: none;
+  }
+}
+
+/* "Proven on the line" tiles: the board settles flat and each tile swings up as it
+   scrolls in. Browsers without scroll-driven animations show the flat board. */
+.tile-scene {
+  perspective: 1600px;
+  perspective-origin: 50% 0%;
+}
+.tile-board {
+  transform-style: preserve-3d;
+}
+.tile-3d {
+  box-shadow: 0 1px 0 #d6d3d1, 0 2px 0 #d6d3d1, 0 3px 0 #d6d3d1, 0 4px 0 #d6d3d1,
+    0 5px 0 #d6d3d1, 0 6px 0 #d6d3d1, 0 7px 0 #cfcac6, 0 8px 0 #cfcac6,
+    0 26px 40px -18px rgb(28 25 23 / 0.35);
+}
+.tile-3d-dark {
+  box-shadow: 0 1px 0 #0c0a09, 0 2px 0 #0c0a09, 0 3px 0 #0c0a09, 0 4px 0 #0c0a09,
+    0 5px 0 #0c0a09, 0 6px 0 #0c0a09, 0 7px 0 #0c0a09, 0 8px 0 #0c0a09,
+    0 26px 40px -18px rgb(28 25 23 / 0.45);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tile-board {
+      transform-origin: 50% 0%;
+      animation: tile-board-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .tile-board > li {
+      transform-origin: 50% 100%;
+      animation: tile-stand-up linear both;
+      animation-timeline: view();
+      /* --i is the tile's position, so tiles rise one after another */
+      animation-range: entry calc(10% + var(--i) * 6%) entry calc(70% + var(--i) * 6%);
+    }
+  }
+}
+@keyframes tile-board-settle {
+  from {
+    transform: rotateX(38deg) translateY(60px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes tile-stand-up {
+  from {
+    opacity: 0;
+    transform: translateZ(-160px) rotateX(-70deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Methodology "Technology stack" index: the methods as stacked 3D units.
+   .stack-unit sets --y (its place in the stack); the active slab slides forward. */
+.stack-scene {
+  perspective: 2200px;
+  perspective-origin: 50% 25%;
+}
+.stack-rack,
+.stack-unit,
+.stack-slab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.stack-rack {
+  left: 50%;
+  top: 50%;
+  /* A gentle angle keeps the front labels readable */
+  transform: rotateX(-16deg) rotateY(-18deg);
+}
+@media (max-width: 1279px) {
+  .stack-rack {
+    transform: scale(0.85) rotateX(-16deg) rotateY(-18deg);
+  }
+}
+.stack-unit {
+  transform: translateY(var(--y));
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stack-slab {
+  --w: 330px;
+  --h: 60px;
+  --d: 160px;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stack-slab[data-active="true"] {
+  transform: translateZ(90px);
+}
+.stack-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  border: 1px solid rgb(28 25 23 / 0.18);
+}
+.stack-front {
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  transform: translateZ(calc(var(--d) / 2));
+  background: var(--ink);
+  color: #fafaf9;
+  transition: background-color 0.4s, color 0.4s;
+}
+.stack-slab[data-active="true"] .stack-front {
+  background: var(--accent-logo);
+  color: var(--ink);
+}
+.stack-top {
+  width: var(--w);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--w) / -2);
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+  background-color: #e7e5e4;
+  background-image: linear-gradient(rgb(15 118 110 / 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 118 110 / 0.18) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.stack-side {
+  width: var(--d);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--d) / -2);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+  background: #292524;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-unit,
+  .stack-slab,
+  .stack-front {
+    transition: none;
   }
 }
